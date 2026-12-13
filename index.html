@@ -44,8 +44,8 @@ main{max-width:960px;margin:auto;padding:36px 24px 56px}h1{font-size:2.3rem;line
 <h3 id="navigation">Navigation</h3>
 <p>Explore the Campus Gaussian splat model using the SuperSplat Viewer. The local-file option opens a model from your device without uploading it.</p>
 <div class="viewer-tools"><button id="load-campus" type="button">Load Campus Scene</button><label class="file-button">Open local PLY<input id="ply" type="file" accept=".ply,.sog,.spz"></label><button id="reset-view" type="button" disabled>Reset view</button></div>
-<div id="campus-viewer"><div class="poster"><strong>Interactive Campus Viewer</strong><span>Load the Campus model directly from GitHub Releases.</span></div></div>
-<p id="viewer-status" role="status">The original model is approximately 1 GB. Select Load Campus Scene to explore it online.</p>
+<div id="campus-viewer"><div class="poster"><strong>Interactive Campus Viewer</strong><span>Load the original Campus model from this project page.</span></div></div>
+<p id="viewer-status" role="status">The original model is approximately 1 GB before lossless compression. Select Load Campus Scene to explore it online.</p>
 <p class="small">Large models may require a desktop GPU and sufficient memory. Powered by <a href="https://github.com/playcanvas/supersplat-viewer">SuperSplat Viewer</a>.</p>
 <h2>Overview</h2>
 <p>Campus is a drone-captured outdoor dataset centered on the Digital Information Building and its surrounding environment at Kunsan National University. It supports the study of large-scale 3D Gaussian splatting (3DGS) reconstruction and MPEG GSC evaluation.</p>
@@ -82,7 +82,7 @@ main{max-width:960px;margin:auto;padding:36px 24px 56px}h1{font-size:2.3rem;line
 <script type="module">
 const VERSION = "1.44.0";
 const CDN = "https://cdn.jsdelivr.net/npm/@playcanvas/supersplat-viewer@" + VERSION;
-const MODEL_URL = "https://github.com/dnsjak2-research/Campus/releases/download/v1.0/point_cloud_59999.ply";
+const MODEL_URL = "./models/campus.ply.gz.bin";
 const box = document.getElementById("campus-viewer");
 const status = document.getElementById("viewer-status");
 const reset = document.getElementById("reset-view");
@@ -130,16 +130,32 @@ document.getElementById("load-campus").addEventListener("click", async () => {
   if (busy) return;
   const button = document.getElementById("load-campus");
   button.disabled = true; picker.disabled = true; busy = true;
-  status.textContent = "Checking access to the Campus model...";
+  let nextUrl;
+  status.textContent = "Downloading the Campus model from this page...";
   try {
-    const response = await fetch(MODEL_URL, { credentials: "omit", headers: { Range: "bytes=0-1023" } });
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    if ((response.headers.get("content-type") || "").includes("text/html")) throw new Error("Model URL returned an HTML page");
-    if (response.body) await response.body.cancel();
+    if (!("DecompressionStream" in window)) throw new Error("This browser does not support gzip decompression.");
+    const response = await fetch(MODEL_URL);
+    if (!response.ok || !response.body) throw new Error("HTTP " + response.status + " — the model deployment may not be ready.");
+    if ((response.headers.get("content-type") || "").includes("text/html")) throw new Error("Model asset is not available.");
+    const total = Number(response.headers.get("content-length")) || 0;
+    let received = 0;
+    const meter = new TransformStream({
+      transform(chunk, controller) {
+        received += chunk.byteLength;
+        status.textContent = "Downloading and decompressing the model: " + (total ? Math.min(100, Math.floor(received / total * 100)) + "%" : Math.round(received / 1048576) + " MiB");
+        controller.enqueue(chunk);
+      }
+    });
+    const blob = await new Response(response.body.pipeThrough(meter).pipeThrough(new DecompressionStream("gzip"))).blob();
+    if (blob.size !== 1019144822) throw new Error("Unexpected decompressed model size: " + blob.size);
+    nextUrl = URL.createObjectURL(blob);
   } catch (error) {
-    status.textContent = "Remote model access failed. The repository must be public and the release server must allow cross-origin requests (CORS). You may still open a local PLY.";
+    status.textContent = "Could not load the remote model: " + error.message + " You can still open a local PLY.";
     console.error(error); return;
   } finally { busy = false; button.disabled = false; picker.disabled = false; }
-  openModel(MODEL_URL, "point_cloud_59999.ply");
+  if (viewer) { viewer.destroy(); viewer = null; }
+  if (localUrl) URL.revokeObjectURL(localUrl);
+  localUrl = nextUrl;
+  openModel(localUrl, "point_cloud_59999.ply");
 });
 </script></body></html>
