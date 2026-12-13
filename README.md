@@ -10,10 +10,27 @@ MPEG contribution: m78302, October 2026, Hangzhou
 
 The final Campus 3DGS model was reconstructed from 900 selected RGB images. The two configurations below correspond to different sets of evaluation viewpoints for MPEG Gaussian splat coding (GSC), not different training image sets.
 
-| Configuration | Evaluation viewpoints | Download |
-| --- | ---: | --- |
-| Full | 900 | [Full.zip](https://gofile.me/7LMmg/oVyIQEICK) |
-| Subset | 30 | [Subset.zip](https://gofile.me/7LMmg/FdSYNdFJY) |
+<table>
+  <thead>
+    <tr>
+      <th align="center">Configuration</th>
+      <th align="center">No. of Viewpoints</th>
+      <th align="center">Download</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left">Full</td>
+      <td align="left">900</td>
+      <td align="left"><a href="https://gofile.me/7LMmg/oVyIQEICK">Full.zip</a></td>
+    </tr>
+    <tr>
+      <td align="left">Subset</td>
+      <td align="left">30</td>
+      <td align="left"><a href="https://gofile.me/7LMmg/FdSYNdFJY">Subset.zip</a></td>
+    </tr>
+  </tbody>
+</table>
 
 <!-- Before public release: verify external access, archive contents, and approved sharing scope. -->
 
@@ -63,6 +80,7 @@ The extended acquisition area includes the surrounding environment beyond the pr
 | Attribute | Specification |
 | --- | --- |
 | Selected input images | 900 |
+| Resolution | 3829 × 2150 (after COLMAP undistortion) |
 | 3D Gaussians | 4,318,404 |
 | Uncompressed model size | 1,019,144,822 bytes |
 | Pose trace | 619 camera poses at 30 fps |
