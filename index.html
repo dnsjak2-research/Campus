@@ -126,7 +126,8 @@ picker.addEventListener("change", () => {
   openModel(localUrl, f.name);
 });
 reset.addEventListener("click", () => { if (viewer?.state.loaded) viewer.frameScene(); });
-document.getElementById("load-campus").addEventListener("click", async () => {
+const loadCampusButton = document.getElementById("load-campus");
+loadCampusButton.addEventListener("click", async () => {
   if (busy) return;
   const button = document.getElementById("load-campus");
   button.disabled = true; picker.disabled = true; busy = true;
@@ -158,4 +159,15 @@ document.getElementById("load-campus").addEventListener("click", async () => {
   localUrl = nextUrl;
   openModel(localUrl, "point_cloud_59999.ply");
 });
+// A navigation deep link is an explicit request to open the interactive model.
+// Ordinary project-page visits do not automatically download the large asset.
+let navigationAutoStarted = false;
+function autoLoadNavigation() {
+  if (location.hash === "#navigation" && !navigationAutoStarted && !busy && !viewer) {
+    navigationAutoStarted = true;
+    loadCampusButton.click();
+  }
+}
+window.addEventListener("hashchange", autoLoadNavigation);
+autoLoadNavigation();
 </script></body></html>
