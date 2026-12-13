@@ -54,6 +54,12 @@ Top view of the estimated camera poses and sparse 3D points for the final 900-im
 
 A rendered view of the final Campus 3DGS model along the pose trace.
 
+### Navigation
+
+Explore the Campus scene interactively using SuperSplat.
+
+[Explore Campus in SuperSplat](https://dnsjak2-research.github.io/Campus/#navigation)
+
 ## Overview
 
 Campus is a drone-captured outdoor dataset centered on the Digital Information Building and its surrounding environment at Kunsan National University. It supports the study of large-scale 3D Gaussian splatting (3DGS) reconstruction and MPEG GSC evaluation.
