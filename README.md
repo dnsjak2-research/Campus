@@ -2,7 +2,7 @@
 
 **Campus: A Drone-Captured Large-Scale Outdoor Gaussian Splat Reconstruction Dataset**
 
-PRISM Lab, Kunsan National University (KSNU), South Korea
+[Photorealistic Immersive Scene Media Laboratory (PRISM Lab)](https://prism.ksnu.ac.kr/english/), Kunsan National University (KSNU), South Korea
 
 MPEG contribution: m78302, October 2026, Hangzhou
 
@@ -84,3 +84,6 @@ If you use the Campus dataset, please acknowledge and cite the following MPEG co
 - GyeongHo Choi — cgh3578@kunsan.ac.kr
 - Jong-Beom Jeong — jongbeomjeong@kunsan.ac.kr
 
+## Related Links
+
+- [PRISM Lab — Kunsan National University](https://prism.ksnu.ac.kr/english/)
