@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Campus | PRISM Lab</title>
+<style>
+body{margin:0;font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1f2328;background:#fff}
+main{max-width:960px;margin:auto;padding:36px 24px 56px}h1{font-size:2.3rem;line-height:1.2}h2{font-size:1.5rem;border-bottom:1px solid #d8dee4;padding-bottom:.35em;margin-top:2em}h3{font-size:1.15rem;margin-top:1.6em}a{color:#0969da}p{margin:0 0 16px}figure{margin:12px 0}figure img{max-width:100%;height:auto;display:block;margin:auto}table{border-collapse:collapse;margin:12px 0 20px;max-width:100%;font-size:.94rem}th,td{border:1px solid #d0d7de;padding:7px 14px}th{text-align:center;background:#f6f8fa}td{text-align:left}tbody tr:nth-child(even){background:#f6f8fa}pre{overflow:auto;background:#f6f8fa;padding:16px;border-radius:6px}header{text-align:right;font-size:.9rem}.viewer-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.viewer-tools button,.file-button{font:inherit;border:1px solid #d0d7de;border-radius:6px;padding:7px 14px;background:#f6f8fa;color:#1f2328;cursor:pointer}.file-button input{position:absolute;opacity:0;width:1px;height:1px}.file-button:focus-within{outline:2px solid #0969da}#campus-viewer{position:relative;isolation:isolate;width:100%;height:clamp(320px,56vw,540px);overflow:hidden;background:#121820;border-radius:8px}.poster{height:100%;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;padding:0 15px;color:white;background:linear-gradient(#0005,#0009),url(images/campus_render.jpg) center/cover}.small,#viewer-status{font-size:.9rem;color:#57606a}#viewer-status{margin-top:10px}
+</style></head><body><main><header><a href="https://github.com/dnsjak2-research/Campus">GitHub repository</a></header>
+<h1>Campus</h1>
+<p><strong>Campus: A Drone-Captured Large-Scale Outdoor Gaussian Splat Reconstruction Dataset</strong></p>
+<p><a href="https://prism.ksnu.ac.kr/english/">Photorealistic Immersive Scene Media Laboratory (PRISM Lab)</a>, Kunsan National University (KSNU), South Korea</p>
+<p>MPEG contribution: m78302, October 2026, Hangzhou</p>
+<h2>Dataset Download</h2>
+<p>The final Campus 3DGS model was reconstructed from 900 selected RGB images. The two configurations below correspond to different sets of evaluation viewpoints for MPEG Gaussian splat coding (GSC), not different training image sets.</p>
+<table>
+  <thead>
+    <tr>
+      <th align="center">Configuration</th>
+      <th align="center">No. of Viewpoints</th>
+      <th align="center">Download</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left">Full</td>
+      <td align="left">900</td>
+      <td align="left"><a href="https://gofile.me/7LMmg/oVyIQEICK">Full.zip</a></td>
+    </tr>
+    <tr>
+      <td align="left">Subset</td>
+      <td align="left">30</td>
+      <td align="left"><a href="https://gofile.me/7LMmg/FdSYNdFJY">Subset.zip</a></td>
+    </tr>
+  </tbody>
+</table>
+<h2>Visual Overview</h2>
+<h3>Acquisition Areas and Drone Flight Paths</h3>
+<figure><img src="images/campus_acquisition.jpg" alt="Acquisition areas and drone flight paths"></figure>
+<p>The primary and extended acquisition areas (left) and the drone flight path schematic (right).</p>
+<h3>SfM Reconstruction</h3>
+<figure><img src="images/campus_sfm.png" alt="Estimated camera poses and sparse 3D points"></figure>
+<p>Top view of the estimated camera poses and sparse 3D points for the final 900-image configuration.</p>
+<h3>Rendered View</h3>
+<figure><img src="images/campus_render.jpg" alt="Rendered Campus scene"></figure>
+<p>A rendered view of the final Campus 3DGS model along the pose trace.</p>
+<h3 id="navigation">Navigation</h3>
+<p>Explore the Campus Gaussian splat model using the SuperSplat Viewer. The local-file option opens a model from your device without uploading it.</p>
+<div class="viewer-tools"><label class="file-button">Open local PLY<input id="ply" type="file" accept=".ply,.sog,.spz"></label><button id="reset-view" type="button" disabled>Reset view</button></div>
+<div id="campus-viewer"><div class="poster"><strong>Interactive Campus Viewer</strong><span>Select the final Campus PLY file to start.</span></div></div>
+<p id="viewer-status" role="status">Local preview: choose point_cloud_59999.ply. Automatic remote loading requires a direct model URL.</p>
+<p class="small">Large models may require a desktop GPU and sufficient memory. Powered by <a href="https://github.com/playcanvas/supersplat-viewer">SuperSplat Viewer</a>.</p>
+<h2>Overview</h2>
+<p>Campus is a drone-captured outdoor dataset centered on the Digital Information Building and its surrounding environment at Kunsan National University. It supports the study of large-scale 3D Gaussian splatting (3DGS) reconstruction and MPEG GSC evaluation.</p>
+<p>The dataset was constructed from 18 RGB videos using MASt3R-SLAM and adaptive keyframe selection (AKS), followed by PSNR-based image pruning. The final 900-image configuration was reconstructed using GLOMAP and gsplat.</p>
+<h2>Capture Specifications</h2>
+<table><thead><tr><th>Attribute</th><th>Specification</th></tr></thead><tbody><tr><td>Location</td><td>Digital Information Building, KSNU</td></tr><tr><td>Drone model</td><td>DJI Mavic 4 Pro</td></tr><tr><td>Acquisition resolution</td><td>3840 × 2160</td></tr><tr><td>Orbital flight altitudes</td><td>50 m and 70 m</td></tr><tr><td>Primary acquisition area</td><td>8,667 m²</td></tr><tr><td>Extended acquisition area</td><td>151,767 m²</td></tr><tr><td>Source RGB videos</td><td>18</td></tr><tr><td>Extracted frames</td><td>58,439</td></tr></tbody></table>
+<p>The extended acquisition area includes the surrounding environment beyond the primary target.</p>
+<h2>Dataset Specifications</h2>
+<table><thead><tr><th>Attribute</th><th>Specification</th></tr></thead><tbody><tr><td>Selected input images</td><td>900</td></tr><tr><td>Resolution</td><td>3829 × 2150 (after COLMAP undistortion)</td></tr><tr><td>3D Gaussians</td><td>4,318,404</td></tr><tr><td>Uncompressed model size</td><td>1,019,144,822 bytes</td></tr><tr><td>Pose trace</td><td>619 camera poses at 30 fps</td></tr><tr><td>GSC evaluation approaches</td><td>GSC-VSEI, G-PCC, V-PCC</td></tr><tr><td>Evaluation configurations</td><td>Full (900 views), Subset (30 views)</td></tr></tbody></table>
+<h2>Scene Characteristics</h2>
+<p>The scene includes building façades, reflective glass windows, rooftop solar panels, trees, vegetation, and surrounding outdoor structures. These features provide a range of geometric and view-dependent appearance characteristics for studying outdoor 3DGS reconstruction and coding.</p>
+<h2>License</h2>
+<p>The dataset is subject to the usage terms specified in Section 7 of MPEG contribution m78302.</p>
+<p>The video sequences, derived images, and related intellectual property rights remain with the respective dataset owners. The materials may only be used for academic research and for developing, testing, and promoting technology standards. Kunsan National University has confirmed that educational and research use is permitted.</p>
+<p>Acknowledgement and citation of the MPEG contribution below are required in documents reporting use of the materials. The owners make no warranties regarding the materials or their fitness for any purpose.</p>
+<p>Dataset owner: Kunsan National University (KSNU), PRISM Lab.</p>
+<h2>Citation</h2>
+<p>If you use the Campus dataset, please acknowledge and cite the following MPEG contribution.</p>
+<pre><code>@techreport{choi2026campus,
+  author      = {Choi, GyeongHo and Choi, Seung-Sik and Han, Geon Hee and Lee, Seung-Mi and Jeong, Jong-Beom},
+  title       = {{[GSC][JEE6.1]} Proposal of Campus Sequence for Large-Scale Scene},
+  institution = {ISO/IEC JTC 1/SC 29/WG 7},
+  number      = {m78302},
+  address     = {Hangzhou},
+  month       = oct,
+  year        = {2026}
+}</code></pre>
+<h2>Contact</h2>
+<ul><li>GyeongHo Choi — cgh3578@kunsan.ac.kr</li><li>Jong-Beom Jeong — jongbeomjeong@kunsan.ac.kr</li></ul>
+<h2>Related Links</h2>
+<ul><li><a href="https://prism.ksnu.ac.kr/english/">PRISM Lab — Kunsan National University</a></li></ul>
+
+</main>
+<script type="module">
+const VERSION = "1.44.0";
+const CDN = "https://cdn.jsdelivr.net/npm/@playcanvas/supersplat-viewer@" + VERSION;
+const MODEL_URL = ""; // Set to the verified direct HTTPS PLY or SOG URL once approved.
+const box = document.getElementById("campus-viewer");
+const status = document.getElementById("viewer-status");
+const reset = document.getElementById("reset-view");
+const picker = document.getElementById("ply");
+let viewer = null, localUrl = null, busy = false;
+async function openModel(url, filename) {
+  if (busy) return;
+  busy = true; picker.disabled = true; reset.disabled = true;
+  try {
+    status.textContent = "Loading the SuperSplat Viewer...";
+    if (viewer) { viewer.destroy(); viewer = null; }
+    box.replaceChildren();
+    if (!document.getElementById("viewer-css")) {
+      const css = document.createElement("link");
+      css.id = "viewer-css"; css.rel = "stylesheet"; css.href = CDN + "/public/index.css";
+      document.head.append(css);
+    }
+    const [{createViewer}, {defaultSettings}] = await Promise.all([
+      import(CDN + "/public/index.js"),
+      import(CDN + "/dist/settings.js")
+    ]);
+    const settings = defaultSettings("object");
+    viewer = await createViewer({
+      container: box, settings, contentUrl: url, contentFilename: filename,
+      renderer: "webgl", noanim: true
+    });
+    const loaded = () => { if (!viewer.state.loaded) return; reset.disabled = false; status.textContent = "Ready — use the viewer controls to orbit, pan and zoom."; };
+    viewer.events.on("progress:changed", p => { if (!viewer.state.loaded) status.textContent = "Loading model: " + Math.round(p) + "%"; });
+    viewer.events.on("loaded:changed", loaded);
+    loaded();
+  } catch(e) {
+    status.textContent = "Could not start viewer: " + (e.message || e) + ". Check WebGL support, available memory and network access.";
+    console.error(e);
+  } finally { busy = false; picker.disabled = false; }
+}
+picker.addEventListener("change", () => {
+  const f = picker.files[0]; if (!f || busy) return;
+  if (viewer) { viewer.destroy(); viewer = null; }
+  if (localUrl) URL.revokeObjectURL(localUrl);
+  localUrl = URL.createObjectURL(f);
+  openModel(localUrl, f.name);
+});
+reset.addEventListener("click", () => { if (viewer?.state.loaded) viewer.frameScene(); });
+if (MODEL_URL) openModel(MODEL_URL, null);
+</script></body></html>
