@@ -42,10 +42,9 @@ main{max-width:960px;margin:auto;padding:36px 24px 56px}h1{font-size:2.3rem;line
 <figure><img src="images/campus_render.jpg" alt="Rendered Campus scene"></figure>
 <p>A rendered view of the final Campus 3DGS model along the pose trace.</p>
 <h3 id="navigation">Navigation</h3>
-<p>Explore the Campus Gaussian splat model using the SuperSplat Viewer. The local-file option opens a model from your device without uploading it.</p>
-<div class="viewer-tools"><button id="load-campus" type="button">Load Campus Scene</button><label class="file-button">Open local PLY<input id="ply" type="file" accept=".ply,.sog,.spz"></label><button id="reset-view" type="button" disabled>Reset view</button></div>
-<div id="campus-viewer"><div class="poster"><strong>Interactive Campus Viewer</strong><span>Load the original Campus model from this project page.</span></div></div>
-<p id="viewer-status" role="status">The original model is approximately 1 GB before lossless compression. Select Load Campus Scene to explore it online.</p>
+<p>Explore the Campus Gaussian splat model interactively using the SuperSplat Viewer.</p>
+<div id="campus-viewer"><div class="poster"><strong>Interactive Campus Viewer</strong><span>The model loads automatically when you reach this section.</span></div></div>
+<p id="viewer-status" role="status">The model is approximately 915 MB to download. Loading starts automatically when this section is opened.</p>
 <p class="small">Large models may require a desktop GPU and sufficient memory. Powered by <a href="https://github.com/playcanvas/supersplat-viewer">SuperSplat Viewer</a>.</p>
 <h2>Overview</h2>
 <p>Campus is a drone-captured outdoor dataset centered on the Digital Information Building and its surrounding environment at Kunsan National University. It supports the study of large-scale 3D Gaussian splatting (3DGS) reconstruction and MPEG GSC evaluation.</p>
@@ -85,89 +84,59 @@ const CDN = "https://cdn.jsdelivr.net/npm/@playcanvas/supersplat-viewer@" + VERS
 const MODEL_URL = "./models/campus.ply.gz.bin";
 const box = document.getElementById("campus-viewer");
 const status = document.getElementById("viewer-status");
-const reset = document.getElementById("reset-view");
-const picker = document.getElementById("ply");
-let viewer = null, localUrl = null, busy = false;
-async function openModel(url, filename) {
-  if (busy) return;
-  busy = true; picker.disabled = true; reset.disabled = true;
-  try {
-    status.textContent = "Loading the SuperSplat Viewer...";
-    if (viewer) { viewer.destroy(); viewer = null; }
-    box.replaceChildren();
-    if (!document.getElementById("viewer-css")) {
-      const css = document.createElement("link");
-      css.id = "viewer-css"; css.rel = "stylesheet"; css.href = CDN + "/public/index.css";
-      document.head.append(css);
-    }
-    const [{createViewer}, {defaultSettings}] = await Promise.all([
-      import(CDN + "/public/index.js"),
-      import(CDN + "/dist/settings.js")
-    ]);
-    const settings = defaultSettings("object");
-    viewer = await createViewer({
-      container: box, settings, contentUrl: url, contentFilename: filename,
-      renderer: "webgl", noanim: true
-    });
-    const loaded = () => { if (!viewer.state.loaded) return; reset.disabled = false; status.textContent = "Ready — use the viewer controls to orbit, pan and zoom."; };
-    viewer.events.on("progress:changed", p => { if (!viewer.state.loaded) status.textContent = "Loading model: " + Math.round(p) + "%"; });
-    viewer.events.on("loaded:changed", loaded);
-    loaded();
-  } catch(e) {
-    status.textContent = "Could not start viewer: " + (e.message || e) + ". Check WebGL support, available memory and network access.";
-    console.error(e);
-  } finally { busy = false; picker.disabled = false; }
-}
-picker.addEventListener("change", () => {
-  const f = picker.files[0]; if (!f || busy) return;
-  if (viewer) { viewer.destroy(); viewer = null; }
-  if (localUrl) URL.revokeObjectURL(localUrl);
-  localUrl = URL.createObjectURL(f);
-  openModel(localUrl, f.name);
-});
-reset.addEventListener("click", () => { if (viewer?.state.loaded) viewer.frameScene(); });
-const loadCampusButton = document.getElementById("load-campus");
-loadCampusButton.addEventListener("click", async () => {
-  if (busy) return;
-  const button = document.getElementById("load-campus");
-  button.disabled = true; picker.disabled = true; busy = true;
-  let nextUrl;
-  status.textContent = "Downloading the Campus model from this page...";
+let viewer = null, modelObjectUrl = null, started = false;
+async function loadCampus() {
+  if (started) return;
+  started = true;
+  observer?.disconnect();
+  status.textContent = "Connecting to the Campus model (approximately 915 MB)...";
   try {
     if (!("DecompressionStream" in window)) throw new Error("This browser does not support gzip decompression.");
     const response = await fetch(MODEL_URL);
-    if (!response.ok || !response.body) throw new Error("HTTP " + response.status + " — the model deployment may not be ready.");
+    if (!response.ok || !response.body) throw new Error("HTTP " + response.status);
     if ((response.headers.get("content-type") || "").includes("text/html")) throw new Error("Model asset is not available.");
     const total = Number(response.headers.get("content-length")) || 0;
     let received = 0;
     const meter = new TransformStream({
       transform(chunk, controller) {
         received += chunk.byteLength;
-        status.textContent = "Downloading and decompressing the model: " + (total ? Math.min(100, Math.floor(received / total * 100)) + "%" : Math.round(received / 1048576) + " MiB");
+        const mb = (received / 1e6).toFixed(1);
+        status.textContent = "Downloading Campus: " + mb + " MB" + (total ? " / " + (total / 1e6).toFixed(1) + " MB (" + Math.min(100, Math.floor(received / total * 100)) + "%)" : " received");
         controller.enqueue(chunk);
       }
     });
     const blob = await new Response(response.body.pipeThrough(meter).pipeThrough(new DecompressionStream("gzip"))).blob();
     if (blob.size !== 1019144822) throw new Error("Unexpected decompressed model size: " + blob.size);
-    nextUrl = URL.createObjectURL(blob);
+    modelObjectUrl = URL.createObjectURL(blob);
+    status.textContent = "Download complete. Preparing the SuperSplat Viewer...";
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = CDN + "/public/index.css";
+    document.head.append(css);
+    const [{createViewer}, {defaultSettings}] = await Promise.all([
+      import(CDN + "/public/index.js"),
+      import(CDN + "/dist/settings.js")
+    ]);
+    box.replaceChildren();
+    viewer = await createViewer({
+      container: box, settings: defaultSettings("object"), contentUrl: modelObjectUrl,
+      contentFilename: "point_cloud_59999.ply", renderer: "webgl", noanim: true
+    });
+    const loaded = () => { if (viewer.state.loaded) status.textContent = "Use the SuperSplat controls to explore the Campus scene."; };
+    viewer.events.on("progress:changed", p => { if (!viewer.state.loaded) status.textContent = "Preparing 3D model: " + Math.round(p) + "%"; });
+    viewer.events.on("loaded:changed", loaded);
+    loaded();
   } catch (error) {
-    status.textContent = "Could not load the remote model: " + error.message + " You can still open a local PLY.";
-    console.error(error); return;
-  } finally { busy = false; button.disabled = false; picker.disabled = false; }
-  if (viewer) { viewer.destroy(); viewer = null; }
-  if (localUrl) URL.revokeObjectURL(localUrl);
-  localUrl = nextUrl;
-  openModel(localUrl, "point_cloud_59999.ply");
-});
-// A navigation deep link is an explicit request to open the interactive model.
-// Ordinary project-page visits do not automatically download the large asset.
-let navigationAutoStarted = false;
-function autoLoadNavigation() {
-  if (location.hash === "#navigation" && !navigationAutoStarted && !busy && !viewer) {
-    navigationAutoStarted = true;
-    loadCampusButton.click();
+    status.textContent = "Could not load the Campus scene: " + (error.message || error) + ". Refresh the page to retry.";
+    console.error(error);
   }
 }
-window.addEventListener("hashchange", autoLoadNavigation);
-autoLoadNavigation();
+const observer = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+  if (entries.some(entry => entry.isIntersecting)) loadCampus();
+}, {threshold: 0.05}) : null;
+function checkNavigation() { if (location.hash === "#navigation") loadCampus(); }
+window.addEventListener("hashchange", checkNavigation);
+if (observer) observer.observe(box);
+else loadCampus();
+checkNavigation();
 </script></body></html>
