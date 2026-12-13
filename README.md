@@ -17,6 +17,26 @@ The final Campus 3DGS model was reconstructed from 900 selected RGB images. The 
 
 <!-- Before public release: verify external access, archive contents, and approved sharing scope. -->
 
+## Visual Overview
+
+### Acquisition Areas and Drone Flight Paths
+
+![Acquisition areas and drone flight paths](images/campus_acquisition.jpg)
+
+The primary and extended acquisition areas (left) and the drone flight path schematic (right).
+
+### SfM Reconstruction
+
+![Estimated camera poses and sparse 3D points](images/campus_sfm.png)
+
+Top view of the estimated camera poses and sparse 3D points for the final 900-image configuration.
+
+### Rendered View
+
+![Rendered Campus scene](images/campus_render.jpg)
+
+A rendered view of the final Campus 3DGS model along the pose trace.
+
 ## Overview
 
 Campus is a drone-captured outdoor dataset centered on the Digital Information Building and its surrounding environment at Kunsan National University. It supports the study of large-scale 3D Gaussian splatting (3DGS) reconstruction and MPEG GSC evaluation.
