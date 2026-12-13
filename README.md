@@ -50,13 +50,13 @@ Top view of the estimated camera poses and sparse 3D points for the final 900-im
 
 ### Rendered View
 
-![Rendered Campus scene](images/campus_render.jpg)
+[![Rendered Campus scene — open interactive viewer](images/campus_render.jpg)](https://dnsjak2-research.github.io/Campus/#navigation)
 
 A rendered view of the final Campus 3DGS model along the pose trace.
 
 ### Navigation
 
-Explore the Campus scene interactively using SuperSplat.
+Explore the Campus scene interactively using SuperSplat. Click the rendered image above or the link below to open the viewer.
 
 [Explore Campus in SuperSplat](https://dnsjak2-research.github.io/Campus/#navigation)
 
